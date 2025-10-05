@@ -1,0 +1,73 @@
+# Caddy 配置文件
+# 自动支持 HTTP/2 和 HTTP/3，无需额外配置
+
+{
+	# 全局选项
+	auto_https disable_redirects
+
+	# 调试日志
+	log {
+		output file /var/log/caddy/access.log
+		format json
+	}
+}
+
+# HTTP 服务 (端口 80)
+:80 {
+	# 重定向到 HTTPS
+	redir https://{host}:8443{uri} permanent
+}
+
+# HTTPS 服务 (端口 443)
+# Caddy 自动启用 HTTP/2 和 HTTP/3
+:443 {
+	# 使用本地自签名证书
+	tls /etc/caddy/certs/localhost.crt /etc/caddy/certs/localhost.key
+
+	# 网站根目录
+	root * /srv
+
+	# 默认文件
+	file_server
+
+	# 启用 gzip 压缩
+	encode gzip
+
+	# 默认: 协商缓存（no-cache 表示需要验证）
+	header /* {
+		Cache-Control "no-cache"
+		# Caddy 自动生成 ETag
+	}
+
+	# 静态资源: 强缓存 (7天)
+	@assets {
+		path /assets/*
+	}
+	header @assets {
+		Cache-Control "public, max-age=604800, immutable"
+		Vary "Accept-Encoding"
+	}
+
+	# API 接口: 协商缓存演示
+	@api {
+		path /api/time
+	}
+	handle @api {
+		header {
+			Cache-Control "no-cache"
+			Content-Type "application/json"
+		}
+		# Caddy 自动生成 ETag 和 Last-Modified
+		rewrite * /api/time.json
+		file_server
+	}
+
+	# 日志记录协议版本
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 10MB
+			roll_keep 5
+		}
+		format json
+	}
+}

@@ -1,0 +1,22 @@
+services:
+  caddy:
+    build: .
+    container_name: caddy-http3
+    ports:
+      - "8080:80"
+      - "8443:443"
+      - "8443:443/udp"  # HTTP/3 (QUIC) 需要 UDP
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./html:/srv:ro
+      - ./certs:/etc/caddy/certs:ro
+      - ./logs:/var/log/caddy
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

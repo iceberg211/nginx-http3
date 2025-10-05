@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Caddy HTTP/2 + HTTP/3 调试环境</title>
+  <link rel="stylesheet" href="/assets/style.css" />
+</head>
+<body>
+  <h1>Caddy HTTP/2 &amp; HTTP/3 本地调试</h1>
+  <p>该页面用于演示强缓存（/assets）与协商缓存（/api/time、首页）的行为。</p>
+
+  <section>
+    <h2>✅ 已启用的功能</h2>
+    <ul>
+      <li>🚀 <strong>HTTP/2</strong>: 自动启用，无需配置</li>
+      <li>🚀 <strong>HTTP/3</strong>: 自动启用，基于 QUIC 协议</li>
+      <li>🏷️ <strong>ETag</strong>: 自动生成协商缓存标识</li>
+      <li>⏱️ <strong>强缓存</strong>: /assets/ 下文件缓存 7 天</li>
+      <li>🔄 <strong>协商缓存</strong>: 首页和 /api/time 需验证后使用</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>🧪 测试建议</h2>
+    <ul>
+      <li>打开浏览器 DevTools (F12) → Network → 右键表头勾选 "Protocol" 查看 h2/h3</li>
+      <li>访问 <code>/api/time</code>，刷新页面观察 200 → 304 状态码变化</li>
+      <li>查看 <code>/assets/style.css</code> 的 Cache-Control 响应头</li>
+      <li>修改 <code>html/api/time.json</code> 后观察 ETag 变化</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>📋 快速命令</h2>
+    <pre><code># 验证 HTTP/2
+curl --insecure --http2 -I https://localhost:8443/
+
+# 验证协商缓存
+curl --insecure -I https://localhost:8443/api/time
+
+# 验证强缓存
+curl --insecure -I https://localhost:8443/assets/style.css</code></pre>
+  </section>
+</body>
+</html>
