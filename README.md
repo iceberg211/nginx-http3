@@ -42,11 +42,13 @@ docker compose logs -f
 ### 3. 验证协议和缓存
 
 #### 查看 HTTP/2 协议
+
 ```bash
 curl --insecure --http2 -I https://localhost:8443/
 ```
 
 #### 查看 HTTP/3 协议（需 curl 支持 HTTP/3）
+
 ```bash
 # macOS 安装支持 HTTP/3 的 curl
 brew install curl-openssl
@@ -56,12 +58,14 @@ curl --insecure --http3 -I https://localhost:8443/
 ```
 
 #### 强缓存验证（/assets/ 下文件缓存 7 天）
+
 ```bash
 curl --insecure -I https://localhost:8443/assets/style.css
 # 查看响应头: Cache-Control: public, max-age=604800, immutable
 ```
 
 #### 协商缓存验证（ETag + If-None-Match）
+
 ```bash
 # 1. 首次请求，获取 ETag
 curl --insecure -I https://localhost:8443/api/time
@@ -73,6 +77,7 @@ curl --insecure -H "If-None-Match: $ETAG" -I https://localhost:8443/api/time
 ```
 
 #### 修改文件验证 ETag 变化
+
 ```bash
 # 修改 html/api/time.json 内容后
 curl --insecure -I https://localhost:8443/api/time
@@ -82,19 +87,23 @@ curl --insecure -I https://localhost:8443/api/time
 ## 核心功能说明
 
 ### ✅ HTTP/2 & HTTP/3
+
 - Caddy **自动启用** HTTP/2 和 HTTP/3，无需任何配置
 - 浏览器会自动协商使用最新协议
 
 ### ✅ 协商缓存（ETag）
+
 - Caddy **自动生成** ETag 和 Last-Modified
 - 首页和 `/api/time` 使用 `Cache-Control: no-cache`（需验证）
 - 文件未改变时返回 `304 Not Modified`
 
 ### ✅ 强缓存
+
 - `/assets/*` 静态资源使用 `Cache-Control: public, max-age=604800, immutable`
 - 浏览器会直接使用本地缓存 7 天，无需请求服务器
 
 ### ✅ 调试日志
+
 - 日志保存在 `./logs/access.log`
 - JSON 格式，包含协议版本、请求时间等信息
 
@@ -103,11 +112,13 @@ curl --insecure -I https://localhost:8443/api/time
 ### 如何查看请求使用的协议？
 
 **浏览器 DevTools:**
+
 1. 打开 F12 开发者工具
 2. Network 标签 → 右键表头 → 勾选 "Protocol"
 3. 查看 `h2`（HTTP/2）或 `h3`（HTTP/3）
 
 **curl 命令:**
+
 ```bash
 curl --insecure -I https://localhost:8443/ -w "\nProtocol: %{http_version}\n"
 ```
@@ -133,6 +144,7 @@ header @assets {
 ```
 
 重启服务：
+
 ```bash
 docker compose restart
 ```
@@ -154,14 +166,14 @@ docker image rm caddy-http3
 
 ### 对比 Nginx vs Caddy
 
-| 特性 | Nginx (原方案) | Caddy (新方案) |
-|------|---------------|---------------|
-| HTTP/3 支持 | 需编译 quiche，超复杂 | 自动支持 ✅ |
-| ETag 生成 | 需手动配置 `etag on;` | 自动生成 ✅ |
-| 证书管理 | 手动配置 | 自动申请/续期 |
-| 配置复杂度 | 中等 | 极简 ✅ |
-| 镜像大小 | ~500MB (编译) | ~50MB |
-| 构建时间 | 5-10分钟 | 10秒 ✅ |
+| 特性        | Nginx (原方案)        | Caddy (新方案) |
+| ----------- | --------------------- | -------------- |
+| HTTP/3 支持 | 需编译 quiche，超复杂 | 自动支持 ✅    |
+| ETag 生成   | 需手动配置 `etag on;` | 自动生成 ✅    |
+| 证书管理    | 手动配置              | 自动申请/续期  |
+| 配置复杂度  | 中等                  | 极简 ✅        |
+| 镜像大小    | ~500MB (编译)         | ~50MB          |
+| 构建时间    | 5-10 分钟             | 10 秒 ✅       |
 
 ### 实际生产环境建议
 
